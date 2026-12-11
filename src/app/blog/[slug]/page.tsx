@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ArticleView, SITE } from "@/components/blog-views";
 import { neighbours } from "@/components/reader-shell";
 import { compileArticle } from "@/lib/compile-article";
+import { FEED_TYPES } from "@/lib/feed";
 import { getAllPosts, getPost, stripLeadingTitle } from "@/lib/posts";
 
 export function generateStaticParams() {
@@ -22,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     authors: [{ name: "Chaowalit Greepoke (Book)" }],
     openGraph: { title: `${post.title} | Chaowalit Greepoke (Book) Tech Blog`, description, type: "article", publishedTime: post.date, tags: post.tags },
     twitter: { card: "summary", title: `${post.title} | Chaowalit Greepoke (Book) Tech Blog`, description },
-    alternates: { canonical: `/blog/${post.slug}` },
+    alternates: { canonical: `/blog/${post.slug}`, types: FEED_TYPES },
   };
 }
 

@@ -4,6 +4,7 @@ import {
   ArticleHeader, EmptyState, EntryList, Pager, Prose, Reader, ReaderFoot, ReaderHead, ReaderTop, ResultCount, SearchForm, TagFilter,
   plural, type Entry, type PagerLink,
 } from "@/components/reader-shell";
+import { FEED_PATH } from "@/lib/feed";
 import { filterPosts, tagCounts, type PostMeta } from "@/lib/posts";
 
 // The tech blog's pages on the Reader shell. The route files stay thin; these views take plain data,
@@ -25,7 +26,7 @@ export function TechFrame({ current, children }: { current: Section; children: R
       <main id="main" className="rs-main">{children}</main>
       <ReaderFoot
         source={SOURCE}
-        links={[{ href: "https://github.com/bookchaowalit", label: "GitHub" }, { href: "mailto:bookchaowalit@gmail.com", label: "Email" }]}
+        links={[{ href: FEED_PATH, label: "RSS" }, { href: "https://github.com/bookchaowalit", label: "GitHub" }, { href: "mailto:bookchaowalit@gmail.com", label: "Email" }]}
         note="Articles are written locally in MDX, and every code example in them runs in the test suite."
       />
     </Reader>
@@ -41,19 +42,45 @@ export const postEntry = (post: PostMeta): Entry => ({
   tags: post.tags,
 });
 
+export type CodeSample = { lang: string; code: string };
+export type LatestPreview = { post: PostMeta; sample: CodeSample | null };
+
+const PREVIEW_LINES = 12;
+
+/** The newest article beside the home head: its first code block cut to 12 lines, or its excerpt when it has none. */
+function NewestPreview({ post, sample }: LatestPreview) {
+  const lines = sample ? sample.code.split("\n") : [];
+  const code = lines.length > PREVIEW_LINES ? `${lines.slice(0, PREVIEW_LINES).join("\n")}\n…` : lines.join("\n");
+  return (
+    <aside className="tb-preview" aria-label="Newest article preview">
+      <p className="tb-preview-label">Newest article</p>
+      <p className="tb-preview-title"><Link href={`/blog/${post.slug}`}>{post.title}</Link></p>
+      {sample ? (
+        <pre className="tb-preview-code" role="region" aria-label="Code example from the newest article" tabIndex={0}><code>{code}</code></pre>
+      ) : (
+        <p className="tb-preview-excerpt">{post.excerpt}</p>
+      )}
+      <Link className="rs-plain tb-preview-action" href={`/blog/${post.slug}`}>Read the article</Link>
+    </aside>
+  );
+}
+
 const tagHref = (tag: string, q = "") => `/blog?${new URLSearchParams({ ...(tag ? { tag } : {}), ...(q ? { q } : {}) })}`.replace(/\?$/, "");
 
-export function HomeView({ posts }: { posts: PostMeta[] }) {
+export function HomeView({ posts, latest }: { posts: PostMeta[]; latest?: LatestPreview }) {
   return (
     <TechFrame current="home">
-      <ReaderHead
-        eyebrow="Technical notes"
-        title="Notes from the implementation layer."
-        lede="Technical writing about the details that make software feel deliberate: React systems, Next.js routes, TypeScript edges, and the practice between them."
-      >
-        {posts.length > 0 ? <Link className="rs-button" href="/blog">Browse {plural(posts.length, "article")}</Link> : null}
-        <Link className="rs-plain" href="/contact">About the author</Link>
-      </ReaderHead>
+      <div className="tb-hero">
+        <ReaderHead
+          eyebrow="Technical notes"
+          title="Notes from the implementation layer."
+          lede="Technical writing about the details that make software feel deliberate: React systems, Next.js routes, TypeScript edges, and the practice between them."
+        >
+          {posts.length > 0 ? <Link className="rs-button" href="/blog">Browse {plural(posts.length, "article")}</Link> : null}
+          <Link className="rs-plain" href="/contact">About the author</Link>
+        </ReaderHead>
+        {latest ? <NewestPreview post={latest.post} sample={latest.sample} /> : null}
+      </div>
       {posts.length === 0 ? (
         <EmptyState title="No articles yet">New notes appear here as soon as they are published.</EmptyState>
       ) : (

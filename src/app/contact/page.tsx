@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ReaderHead, Prose, TableScroll } from "@/components/reader-shell";
 import { SITE, TechFrame } from "@/components/blog-views";
+import { FEED_TYPES } from "@/lib/feed";
 
 const description = "About Chaowalit Greepoke (Book): a tech generalist and solopreneur in Bangkok working across software engineering, data, AI and digital growth.";
 
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
   keywords: ["Chaowalit Greepoke", "Book Chaowalit", "full-stack developer", "Bangkok developer", "Thai developer"],
   openGraph: { title: "About Chaowalit Greepoke (Book) | Chaowalit Greepoke (Book) Tech Blog", description, type: "profile" },
   twitter: { card: "summary", title: "About Chaowalit Greepoke (Book) | Chaowalit Greepoke (Book) Tech Blog", description },
-  alternates: { canonical: "/contact" },
+  alternates: { canonical: "/contact", types: FEED_TYPES },
 };
 
 const SKILLS: [string, string[]][] = [

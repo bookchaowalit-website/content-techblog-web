@@ -6,12 +6,13 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { ArticleView, HomeView, IndexView } from "@/components/blog-views";
 import { Pre, textOf } from "@/components/mdx-pre";
-import type { PostMeta } from "@/lib/posts";
+import { getAllPosts, type PostMeta } from "@/lib/posts";
 import Home from "@/app/page";
 import BlogPage from "@/app/blog/page";
 import BlogPostPage, { generateMetadata, generateStaticParams } from "@/app/blog/[slug]/page";
 import ContactPage from "@/app/contact/page";
 import sitemap from "@/app/sitemap";
+import { GET as feedGet } from "@/app/feed.xml/route";
 import nextConfig from "../next.config";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -38,6 +39,28 @@ describe("home", () => {
     expect(host.querySelector('.rs-nav a[aria-current="page"]')).toBeNull();
     expect(host.querySelector('.rs-foot a[href="https://bookchaowalit.com/"]')?.textContent).toBe("More projects");
     expect(host.textContent).not.toMatch(/15:42:08|640K/);
+  });
+
+  it("puts the newest article's first code block beside the head, with a link to the article", () => {
+    const host = page(<HomeView posts={posts} latest={{ post: posts[0], sample: { lang: "js", code: "const a = 1;" } }} />);
+    expect(host.querySelector(".tb-hero .rs-head h1")?.textContent).toBe("Notes from the implementation layer.");
+    expect(host.querySelector(".tb-preview-title a")?.getAttribute("href")).toBe("/blog/fetch");
+    expect(host.querySelector(".tb-preview-code")?.textContent).toBe("const a = 1;");
+    expect(host.querySelector('.tb-preview a[href="/blog/fetch"].rs-plain')?.textContent).toBe("Read the article");
+  });
+
+  it("cuts a long code block to 12 lines and falls back to the excerpt when there is no code", () => {
+    const long = Array.from({ length: 20 }, (_, i) => `line ${i + 1}`).join("\n");
+    const cut = page(<HomeView posts={posts} latest={{ post: posts[0], sample: { lang: "", code: long } }} />);
+    expect(cut.querySelector(".tb-preview-code")?.textContent).toBe(`${Array.from({ length: 12 }, (_, i) => `line ${i + 1}`).join("\n")}\n…`);
+    const plain = page(<HomeView posts={posts} latest={{ post: posts[0], sample: null }} />);
+    expect(plain.querySelector(".tb-preview-code")).toBeNull();
+    expect(plain.querySelector(".tb-preview-excerpt")?.textContent).toBe("Fetch contracts excerpt");
+  });
+
+  it("links the feed from the footer", () => {
+    const host = page(<HomeView posts={posts} />);
+    expect(host.querySelector('.rs-foot a[href="/feed.xml"]')?.textContent).toBe("RSS");
   });
 
   it("does not crash and says so when there are no articles", () => {
@@ -233,5 +256,18 @@ describe("site", () => {
     expect(layout).not.toMatch(/@vercel\/(analytics|speed-insights)|your-google-verification-code|\/search\?q=/);
     expect(layout).toContain("/blog?q={search_term_string}");
     expect(readFileSync("package.json", "utf8")).not.toContain("@vercel/analytics");
+  });
+});
+
+describe("feed", () => {
+  it("serves an RSS 2.0 feed with one item per article, on the site address", async () => {
+    const response = await feedGet();
+    expect(response.headers.get("Content-Type")).toBe("application/rss+xml; charset=utf-8");
+    const xml = await response.text();
+    expect(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>')).toBe(true);
+    expect(xml).toContain('<rss version="2.0"');
+    expect(xml.match(/<item>/g)?.length).toBe(getAllPosts().length);
+    expect(xml).toContain('<atom:link href="https://techblog.bookchaowalit.com/feed.xml" rel="self"');
+    expect(xml).toContain("<link>https://techblog.bookchaowalit.com/blog/");
   });
 });

@@ -128,3 +128,21 @@ export function getPost(slug: string): Post | null {
   if (!fs.existsSync(path.join(blogDirectory, `${slug}.mdx`))) return null;
   return readPost(slug);
 }
+
+/** The first fenced code block in an article's MDX body (``` or ~~~), or null. Used for the home page preview. */
+export function firstCodeBlock(content: string): { lang: string; code: string } | null {
+  const lines = content.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    const open = /^ {0,3}(`{3,}|~{3,})\s*([^\s`~]*)/.exec(lines[i]);
+    if (!open) continue;
+    const [, fence, lang] = open;
+    const close = new RegExp(`^ {0,3}${fence[0] === "`" ? "`" : "~"}{${fence.length},}\\s*$`);
+    const body: string[] = [];
+    for (let j = i + 1; j < lines.length; j++) {
+      if (close.test(lines[j])) return { lang, code: body.join("\n").replace(/\n+$/, "") };
+      body.push(lines[j]);
+    }
+    return null;
+  }
+  return null;
+}
