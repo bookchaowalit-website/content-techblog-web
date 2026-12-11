@@ -128,3 +128,26 @@ export function getPost(slug: string): Post | null {
   if (!fs.existsSync(path.join(blogDirectory, `${slug}.mdx`))) return null;
   return readPost(slug);
 }
+
+/** True when a line closes a fence opened with `fence`: up to 3 spaces, the same character at least as many times, then only spaces. */
+function isClosingFence(line: string, fence: string): boolean {
+  const m = /^ {0,3}(`+|~+)\s*$/.exec(line);
+  return m !== null && m[1][0] === fence[0] && m[1].length >= fence.length;
+}
+
+/** The first fenced code block in an article's MDX body (``` or ~~~), or null. Used for the home page preview. */
+export function firstCodeBlock(content: string): { lang: string; code: string } | null {
+  const lines = content.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    const open = /^ {0,3}(`{3,}|~{3,})\s*([^\s`~]*)/.exec(lines[i]);
+    if (!open) continue;
+    const [, fence, lang] = open;
+    const body: string[] = [];
+    for (let j = i + 1; j < lines.length; j++) {
+      if (isClosingFence(lines[j], fence)) return { lang, code: body.join("\n").replace(/\n+$/, "") };
+      body.push(lines[j]);
+    }
+    return null;
+  }
+  return null;
+}

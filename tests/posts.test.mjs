@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { checkPosts, comparePosts, filterPosts, getAllPosts, getPost, normalizeTags, readingMinutes, stripLeadingTitle, tagCounts, validateFrontmatter } from '../src/lib/posts.ts';
+import { checkPosts, comparePosts, filterPosts, firstCodeBlock, getAllPosts, getPost, normalizeTags, readingMinutes, stripLeadingTitle, tagCounts, validateFrontmatter } from '../src/lib/posts.ts';
 
 const valid = { title: 'T', date: '2026-10-15', summary: 'S', excerpt: 'E', author: 'Book', tags: ['js'] };
 
@@ -78,4 +78,14 @@ test('stripLeadingTitle drops a first-line h1 that repeats the page title, and n
   assert.equal(stripLeadingTitle('# Same title ##\n\nBody', 'Same title'), 'Body');
   assert.equal(stripLeadingTitle('# Other\n\nBody', 'Same title'), '# Other\n\nBody');
   assert.equal(stripLeadingTitle('Intro\n# Same title', 'Same title'), 'Intro\n# Same title');
+});
+
+test('firstCodeBlock returns the first fenced block with its language, or null', () => {
+  assert.deepEqual(firstCodeBlock('Intro\n\n~~~js\nconst a = 1;\n~~~\n\n```ts\nlet b;\n```'), { lang: 'js', code: 'const a = 1;' });
+  assert.deepEqual(firstCodeBlock('```\nplain\n  indented\n```'), { lang: '', code: 'plain\n  indented' });
+  assert.deepEqual(firstCodeBlock('````md\n```js\nnested\n```\n````'), { lang: 'md', code: '```js\nnested\n```' });
+  assert.equal(firstCodeBlock('no code here'), null);
+  assert.equal(firstCodeBlock('```js\nnever closed'), null);
+  const newest = getAllPosts()[0];
+  assert.ok(firstCodeBlock(getPost(newest.slug).content), 'the newest article shows a code block on the home page');
 });

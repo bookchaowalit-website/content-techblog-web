@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { FEED_TYPES } from "@/lib/feed";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -25,6 +26,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://techblog.bookchaowalit.com"),
   alternates: {
     canonical: "/",
+    types: FEED_TYPES,
   },
   openGraph: {
     type: "website",

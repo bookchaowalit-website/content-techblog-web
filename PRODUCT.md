@@ -55,6 +55,8 @@ What works today:
   typecheck, tests, build and the shared security scan.
 - Errors are reported to Sentry (project `content-techblog-web`) when `NEXT_PUBLIC_SENTRY_DSN` is set, errors only and
   with request data, query strings and request paths stripped.
+- RSS 2.0 feed at `/feed.xml`, built from the same loader; linked in the footer and in each page head. No email signup yet.
+- Home page: the newest article's first code block sits beside the head from 900px wide (the excerpt when it has no code).
 
 What is not true or not done:
 
@@ -62,7 +64,9 @@ What is not true or not done:
 - No performance evidence (no Lighthouse results are committed); the earlier portfolio claim of perfect scores was
   removed in the card claims review.
 - `/contact` is a static profile page with links; there is no contact form.
-- All five articles carry the same date (2026-10-15); the index orders them by title within a day.
+- The five articles carry the same date (2026-10-15). Checked on 2026-12-11 against git: four were added in one commit that day
+  (3ec0275) and the fifth was rewritten in that commit (its slug was first committed 2025-09-06, with older text), so the date
+  matches the git history and was not changed. No "Updated" field exists. The index orders them by title within a day.
 - No analytics: Vercel Web Analytics and Speed Insights were removed on 2026-11-19 (shared shell rule), so no KPI
   baseline exists (see `docs/measurement/KPI-PLAN.md`).
 
