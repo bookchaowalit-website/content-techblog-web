@@ -1,11 +1,18 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Anuphan, Fraunces, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { FEED_TYPES } from "@/lib/feed";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// Editorial type (src/app/editorial.css): Fraunces for the masthead and headlines, Anuphan (Thai and Latin) for reading.
+const fraunces = Fraunces({
+  variable: "--font-fraunces",
   subsets: ["latin"],
+  axes: ["opsz"],
+});
+
+const anuphan = Anuphan({
+  variable: "--font-anuphan",
+  subsets: ["latin", "thai"],
 });
 
 const geistMono = Geist_Mono({
@@ -80,7 +87,7 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
+    <html lang="en" className={`${fraunces.variable} ${anuphan.variable} ${geistMono.variable}`}>
       <head>
         <script
           type="application/ld+json"

@@ -1,0 +1,102 @@
+/*
+ * Editorial look (2026-12-11): the tech blog reads like a printed magazine. Black on white with one bold red,
+ * Fraunces for the masthead and headlines, Anuphan (Thai and Latin) for reading, Geist Mono for code.
+ * Signature: an issue-style masthead (heavy rule, centred title, double rule) and large red numbers on the article
+ * lists. Re-points the shared Reader shell tokens; reader-shell.css stays the shared file. Contrast in DESIGN.md.
+ */
+:root {
+  --rs-bg: #ffffff;
+  --rs-surface: #f4f4f4;
+  --rs-fg: #111111;
+  --rs-muted: #555555;
+  --rs-line: #d4d4d4;
+  --rs-field-line: #767676;
+  --rs-hover: rgb(17 17 17 / 5%);
+  --rs-accent: #c8102e;
+  --rs-button: #c8102e;
+  --rs-button-hover: #a50d26;
+  --rs-on-button: #ffffff;
+  --rs-focus: #c8102e;
+  --rs-tag-bg: #ececec;
+  --rs-tag-fg: #333333;
+  --rs-code-bg: #f4f4f4;
+  --rs-code-fg: #111111;
+  --rs-quote: #c8102e;
+  --rs-font: var(--font-anuphan), "Noto Sans Thai", "Segoe UI", system-ui, sans-serif;
+  --tb-serif: var(--font-fraunces), var(--font-anuphan), Georgia, "Times New Roman", serif;
+  --tb-red: #c8102e;
+  --tb-rule: #111111;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --rs-bg: #0d0d0d; --rs-surface: #181818; --rs-fg: #f2f2f2; --rs-muted: #a8a8a8; --rs-line: #333333; --rs-field-line: #8a8a8a;
+    --rs-hover: rgb(242 242 242 / 6%); --rs-accent: #ff5a5f; --rs-button: #ff5a5f; --rs-button-hover: #ff7b7f; --rs-on-button: #0d0d0d;
+    --rs-focus: #ff5a5f; --rs-tag-bg: #262626; --rs-tag-fg: #d0d0d0; --rs-code-bg: #181818; --rs-code-fg: #f2f2f2; --rs-quote: #ff5a5f;
+    --tb-red: #ff5a5f; --tb-rule: #f2f2f2;
+  }
+}
+
+/* Masthead: heavy rule on top, the title centred in a big serif, the author as a small-caps dateline, a double rule
+   underneath and the sections centred below. Above the phone width the title scrolls away like a printed page while
+   the section links stay stuck to the top (as in the shared shell): the bar sticks at minus the height of everything
+   above the links (8px rule + 14px padding + brand: 4px + title + 2px gap + 13px dateline + 12px). */
+.rs-top { --tb-brand-size: clamp(34px, 6vw, 60px); top: calc(-1 * (var(--tb-brand-size) + 53px)); display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; justify-items: center; gap: 0; padding: 14px clamp(16px, 4vw, 32px) 0; background: var(--rs-bg); border-top: 8px solid var(--tb-rule); border-bottom: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.rs-brand { display: grid; justify-items: center; gap: 2px; padding: 4px 0 12px; font-family: var(--tb-serif); font-size: var(--tb-brand-size); font-weight: 800; letter-spacing: -.015em; line-height: 1; font-variation-settings: "opsz" 144; }
+.rs-brand small { display: block; color: var(--rs-muted); font-family: var(--rs-font); font-size: 13px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; }
+.rs-nav { justify-self: stretch; border-top: 3px double var(--tb-rule); border-bottom: 1px solid var(--tb-rule); }
+.rs-nav ul { justify-content: center; }
+.rs-nav a { border-radius: 0; color: var(--rs-fg); font-size: 14px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+.rs-nav a:hover { background: transparent; color: var(--tb-red); }
+.rs-nav a[aria-current="page"] { color: var(--tb-red); box-shadow: inset 0 -3px 0 var(--tb-red); }
+@media (max-width: 640px) {
+  .rs-top { padding-bottom: 0; }
+  .rs-brand small { display: block; }
+  .rs-nav { margin-left: 0; }
+  .rs-nav a { padding: 0 10px; letter-spacing: .08em; }
+}
+
+/* Headlines */
+.rs-head h1, .rs-article-head h1 { font-family: var(--tb-serif); font-size: clamp(38px, 6.4vw, 68px); font-weight: 700; letter-spacing: -.01em; line-height: 1.04; font-variation-settings: "opsz" 144; }
+.rs-head h1:lang(th), .rs-article-head h1:lang(th) { line-height: 1.35; }
+.rs-eyebrow { color: var(--tb-red); font-size: 13px; letter-spacing: .18em; text-transform: uppercase; }
+.rs-section-head { padding-top: 10px; border-top: 3px solid var(--tb-rule); }
+.rs-section-head h2 { font-family: var(--tb-serif); font-size: 28px; font-weight: 700; }
+.rs-entry h2, .rs-entry h3 { font-family: var(--tb-serif); font-size: 24px; font-weight: 600; line-height: 1.2; }
+.rs-entry h2:lang(th), .rs-entry h3:lang(th) { line-height: 1.5; }
+.rs-prose :where(h1, h2, h3, h4) { font-family: var(--tb-serif); font-weight: 700; }
+.rs-entry-meta { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+
+/* Buttons and chips: square print shapes, not pills. */
+.rs-button, .rs-plain, .rs-back, .rs-chip, .rs-search input, .rs-copy { border-radius: 0; }
+.rs-button { letter-spacing: .02em; }
+.rs-tag { border-radius: 0; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; font-size: 12px; }
+.rs-chip[aria-current="page"], .rs-chip[aria-pressed="true"] { border-color: var(--tb-red); background: var(--tb-red); color: var(--rs-on-button); }
+
+/* Signature: large article numbers down the lists, like a magazine's contents page. Numbers are decorative (empty alt). */
+.rs-list:not([data-layout="cards"]) { counter-reset: tb-n; }
+.rs-list:not([data-layout="cards"]) > li { counter-increment: tb-n; }
+.rs-list:not([data-layout="cards"]) .rs-entry { padding-left: clamp(64px, 10vw, 112px); }
+.rs-list:not([data-layout="cards"]) .rs-entry::before { content: counter(tb-n, decimal-leading-zero); content: counter(tb-n, decimal-leading-zero) / ""; position: absolute; left: 0; top: 14px; color: var(--tb-red); font-family: var(--tb-serif); font-size: clamp(44px, 7vw, 76px); font-weight: 800; font-variant-numeric: lining-nums tabular-nums; letter-spacing: -.04em; line-height: 1; }
+.rs-list > li + li { border-top-color: var(--tb-rule); }
+
+/* Newest-article box on the home page: a boxed feature with a red top rule. */
+.tb-hero .tb-preview { border: 1px solid var(--tb-rule); border-top: 6px solid var(--tb-red); border-radius: 0; background: var(--rs-bg); }
+.tb-hero .tb-preview-label { color: var(--tb-red); letter-spacing: .14em; text-transform: uppercase; font-size: 13px; }
+.tb-hero .tb-preview-title { font-family: var(--tb-serif); font-size: 26px; font-weight: 700; }
+.tb-hero .tb-preview-code, .rs-prose pre { border-radius: 0; }
+
+/* Article page: a drop cap on the first paragraph (Latin text only; Thai marks would split from their letter). */
+.rs-prose:not(:lang(th)) > p:first-of-type::first-letter { float: left; margin: .06em .1em 0 0; color: var(--tb-red); font-family: var(--tb-serif); font-size: 3.4em; font-weight: 800; line-height: .82; }
+.rs-article-head { border-bottom: 3px solid var(--tb-rule); }
+.rs-pager { border-top: 3px solid var(--tb-rule); }
+.rs-pager a { border-radius: 0; }
+.rs-empty { border-radius: 0; }
+.rs-foot { border-top: 3px double var(--tb-rule); }
+
+@media (forced-colors: active) {
+  .rs-top, .rs-nav, .rs-section-head, .tb-hero .tb-preview { border-color: CanvasText; }
+  /* The red colour and the inset shadow are dropped here: mark the current section with an underline instead. */
+  .rs-nav a[aria-current="page"] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
+  /* The red chip above comes after the shared shell's rule: give the selected chip its system colours back. */
+  .rs-chip[aria-current="page"], .rs-chip[aria-pressed="true"] { border-color: Highlight; background: Highlight; color: HighlightText; }
+}
