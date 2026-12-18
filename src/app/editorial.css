@@ -37,9 +37,11 @@
 }
 
 /* Masthead: heavy rule on top, the title centred in a big serif, the author as a small-caps dateline, a double rule
-   underneath and the sections centred below. It scrolls away like a printed page instead of sticking. */
-.rs-top { position: static; display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; justify-items: center; gap: 0; padding: 14px clamp(16px, 4vw, 32px) 0; background: var(--rs-bg); border-top: 8px solid var(--tb-rule); border-bottom: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
-.rs-brand { display: grid; justify-items: center; gap: 2px; padding: 4px 0 12px; font-family: var(--tb-serif); font-size: clamp(34px, 6vw, 60px); font-weight: 800; letter-spacing: -.015em; line-height: 1; font-variation-settings: "opsz" 144; }
+   underneath and the sections centred below. Above the phone width the title scrolls away like a printed page while
+   the section links stay stuck to the top (as in the shared shell): the bar sticks at minus the height of everything
+   above the links (8px rule + 14px padding + brand: 4px + title + 2px gap + 13px dateline + 12px). */
+.rs-top { --tb-brand-size: clamp(34px, 6vw, 60px); top: calc(-1 * (var(--tb-brand-size) + 53px)); display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; justify-items: center; gap: 0; padding: 14px clamp(16px, 4vw, 32px) 0; background: var(--rs-bg); border-top: 8px solid var(--tb-rule); border-bottom: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.rs-brand { display: grid; justify-items: center; gap: 2px; padding: 4px 0 12px; font-family: var(--tb-serif); font-size: var(--tb-brand-size); font-weight: 800; letter-spacing: -.015em; line-height: 1; font-variation-settings: "opsz" 144; }
 .rs-brand small { display: block; color: var(--rs-muted); font-family: var(--rs-font); font-size: 13px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; }
 .rs-nav { justify-self: stretch; border-top: 3px double var(--tb-rule); border-bottom: 1px solid var(--tb-rule); }
 .rs-nav ul { justify-content: center; }
@@ -93,4 +95,8 @@
 
 @media (forced-colors: active) {
   .rs-top, .rs-nav, .rs-section-head, .tb-hero .tb-preview { border-color: CanvasText; }
+  /* The red colour and the inset shadow are dropped here: mark the current section with an underline instead. */
+  .rs-nav a[aria-current="page"] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
+  /* The red chip above comes after the shared shell's rule: give the selected chip its system colours back. */
+  .rs-chip[aria-current="page"], .rs-chip[aria-pressed="true"] { border-color: Highlight; background: Highlight; color: HighlightText; }
 }
