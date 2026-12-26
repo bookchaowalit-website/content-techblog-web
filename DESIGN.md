@@ -24,7 +24,7 @@ tokens; `src/app/reader-shell.css` stays the shared source file.
   pager; the newest-article box has a red top rule.
 - **Signature: masthead and article numbers.** The top bar is a masthead: an 8px rule, "Tech Blog" centred in
   Fraunces, the author as a small-caps dateline, a double rule, and the sections centred below in tracked capitals
-  (the current one underlined in red). It scrolls away like a page instead of sticking. Article lists carry large red
+  (the current one underlined in red). The whole masthead stays sticky above 640px, like the shared bar. Article lists carry large red
   serif numbers (01, 02 …) from a CSS counter; they are decorative (`content: … / ""`). Articles open with a red drop
   cap (Latin text only).
 
