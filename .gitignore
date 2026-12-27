@@ -62,3 +62,6 @@ Thumbs.db
 *.local
 
 .vercel
+
+# browser tests
+/test-results/
