@@ -8,7 +8,11 @@ const posts = readdirSync(dir)
   .filter((file) => file.endsWith(".mdx"))
   .map((file) => {
     const text = readFileSync(join(dir, file), "utf8");
-    const field = (name: string) => new RegExp(`^${name}: (.*)$`, "m").exec(text)![1];
+    const field = (name: string) =>
+      text
+        .split("\n")
+        .find((line) => line.startsWith(`${name}: `))!
+        .slice(name.length + 2);
     return {
       slug: file.replace(/\.mdx$/, ""),
       title: JSON.parse(field("title")) as string,
@@ -103,9 +107,8 @@ test("an article shows its text and code, share links and a way to the next one"
   await expect(page.getByRole("button", { name: "Copied" }).first()).toBeVisible();
   expect((await page.evaluate(() => navigator.clipboard.readText())).trimEnd()).toBe(shown);
   const share = page.getByRole("group", { name: "Share this article" });
-  await expect(share.getByRole("link", { name: "Share on X" })).toHaveAttribute(
-    "href",
-    new RegExp(encodeURIComponent(post.title).slice(0, 20)),
+  expect(await share.getByRole("link", { name: "Share on X" }).getAttribute("href")).toContain(
+    encodeURIComponent(post.title).slice(0, 20),
   );
   await expect(share.getByRole("link", { name: "Share on LinkedIn" })).toHaveAttribute(
     "href",
@@ -113,10 +116,8 @@ test("an article shows its text and code, share links and a way to the next one"
   );
 
   const pager = page.getByRole("navigation", { name: "More articles" });
-  await expect(
-    pager.getByRole("link", { name: new RegExp(posts[0].title.slice(0, 20)) }),
-  ).toBeVisible();
-  await pager.getByRole("link", { name: new RegExp(posts[2].title.slice(0, 20)) }).click();
+  await expect(pager.getByRole("link", { name: posts[0].title.slice(0, 20) })).toBeVisible();
+  await pager.getByRole("link", { name: posts[2].title.slice(0, 20) }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(posts[2].title);
   await page.getByRole("link", { name: "← All articles" }).click();
   await expect(count(page)).toHaveText(`${posts.length} articles`);
