@@ -1,24 +1,7 @@
 import type { Metadata } from "next";
-import { Anuphan, Fraunces, Geist_Mono } from "next/font/google";
+import { fraunces, anuphan, geistMono, preloadFonts } from "./fonts";
 import "./globals.css";
 import { FEED_TYPES } from "@/lib/feed";
-
-// Editorial type (src/app/editorial.css): Fraunces for the masthead and headlines, Anuphan (Thai and Latin) for reading.
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
-  subsets: ["latin"],
-  axes: ["opsz"],
-});
-
-const anuphan = Anuphan({
-  variable: "--font-anuphan",
-  subsets: ["latin", "thai"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   title: {
@@ -67,6 +50,7 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  preloadFonts(fraunces, anuphan, geistMono);
   const websiteSchema = {
     "@context": "https://schema.org",
     "@type": "WebSite",

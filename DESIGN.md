@@ -11,7 +11,7 @@ The tech blog reads like a printed magazine: black on white with one bold red, s
 masthead and large article numbers. The look lives in `src/app/editorial.css`, which re-points the Reader shell
 tokens; `src/app/reader-shell.css` stays the shared source file.
 
-- Fonts (`next/font/google`): Fraunces (optical size axis) for the masthead, headlines and section titles; Anuphan
+- Fonts (`src/app/fonts.ts`): Fraunces (optical size axis) for the masthead, headlines and section titles; Anuphan
   (Thai and Latin) for reading and controls, so Thai text has a real face; Geist Mono for code only.
 - Palette, light / dark (text pairs checked with the WCAG formula):
   - page `#ffffff` / `#0d0d0d`, panels `#f4f4f4` / `#181818`, text `#111111` / `#f2f2f2` (18.9:1 / 17.4:1)
